@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MenuPro | Restaurante Maria do Bimbo (Demo)</title>
+  <meta name="description" content="Cardápio digital demonstrativo MenuPro para Restaurante Maria do Bimbo em Barra Bonita - SP." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <style>
+    html { scroll-behavior: smooth; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased pb-24">
+
+  <!-- Aviso de Demonstração -->
+  <div class="bg-amber-500 text-amber-950 text-xs font-semibold text-center px-3 py-2">
+    ⚠️ Demonstração MenuPro — Pratos, preços e imagens são apenas ilustrativos (não é o cardápio oficial).
+  </div>
+
+  <!-- Cabeçalho do Restaurante -->
+  <header class="bg-white border-b border-slate-200">
+    <div class="max-w-2xl mx-auto px-4 pt-5 pb-4">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide uppercase text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          MenuPro Digital
+        </span>
+        <div class="flex gap-2">
+          <button onclick="openQR()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+            QR Code
+          </button>
+          <button id="editToggleBtn" onclick="toggleEditMode()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800">
+            Modo Edição
+          </button>
+        </div>
+      </div>
+
+      <h1 id="restName" class="text-2xl font-extrabold text-slate-900 leading-tight">
+        Restaurante Maria do Bimbo
+      </h1>
+      <p id="restAddress" class="text-sm text-slate-500 mt-1">
+        Rua Rio Branco, 28, Centro — Barra Bonita - SP
+      </p>
+    </div>
+
+    <!-- Barra de Categorias -->
+    <nav id="categoryNav" class="max-w-2xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar"></nav>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-2xl mx-auto px-4 mt-5">
+    <!-- Botão Adicionar (só aparece no Modo Edição) -->
+    <div id="adminBar" class="hidden mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl flex items-center justify-between gap-2">
+      <div class="text-xs text-emerald-900">
+        <strong>Modo Edição ativo:</strong> alterações ficam salvas neste aparelho.
+      </div>
+      <div class="flex gap-2 shrink-0">
+        <button onclick="openItemModal()" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-600 text-white">
+          + Novo Prato
+        </button>
+        <button onclick="resetDemo()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-600">
+          Resetar
+        </button>
+      </div>
+    </div>
+
+    <!-- Lista de Produtos -->
+    <div id="menuList" class="space-y-6"></div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="max-w-2xl mx-auto px-4 mt-10 pt-6 border-t border-slate-200 text-center text-xs text-slate-400">
+    <p>Feito com <strong class="text-slate-600">MenuPro</strong> • Cardápio Digital</p>
+    <p class="mt-1">Estrutura pronta para múltiplos restaurantes</p>
+  </footer>
+
+  <!-- Modal QR Code -->
+  <div id="qrModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 text-center shadow-xl">
+      <h3 class="font-bold text-slate-900 text-lg">QR Code do Cardápio</h3>
+      <p class="text-xs text-slate-500 mt-1 mb-4">Aponte a câmera do celular para abrir</p>
+      <div class="flex justify-center mb-4">
+        <canvas id="qrCanvas" class="rounded-lg border border-slate-200 p-2"></canvas>
+      </div>
+      <p id="qrUrlText" class="text-[11px] text-slate-400 break-all mb-4"></p>
+      <button onclick="closeQR()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold">
+        Fechar
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal Adicionar / Editar Prato -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl max-w-md w-full p-5 shadow-xl">
+      <h3 id="modalTitle" class="font-bold text-slate-900 text-lg mb-4">Novo Prato</h3>
+      <form id="itemForm" class="space-y-3">
+        <input type="hidden" id="itemId" />
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Nome do prato</label>
+          <input id="itemName" required type="text" placeholder="Ex: Prato Executivo (Exemplo)" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Categoria</label>
+            <input id="itemCategory" required type="text" placeholder="Ex: Pratos Principais" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-600">Preço (R$)</label>
+            <input id="itemPrice" required type="number" step="0.01" min="0" placeholder="29.90" class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">Descrição</label>
+          <textarea id="itemDesc" rows="2" placeholder="Descrição ilustrativa do item..." class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm"></textarea>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-600">URL da foto (opcional)</label>
+          <input id="itemImg" type="url" placeholder="https://..." class="w-full mt-1 px-3 py-2 border border-slate-300 rounded-xl text-sm" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeItemModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold">
+            Cancelar
+          </button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">
+            Salvar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const RESTAURANT_SLUG = "maria-do-bimbo";
+    const STORAGE_KEY = `menupro_items_${RESTAURANT_SLUG}`;
+
+    const RESTAURANT = {
+      name: "Restaurante Maria do Bimbo",
+      address: "Rua Rio Branco, 28, Centro — Barra Bonita - SP",
+    };
+
+    const DEFAULT_ITEMS = [
+      {
+        id: "1",
+        category: "Entradas (Exemplo)",
+        name: "Porção Ilustrativa da Casa",
+        description: "Item fictício de demonstração para exibir foto, descrição e preço no cardápio digital.",
+        price: 28.00,
+        image: "https://images.unsplash.com/photo-1541014741259-de529411b96a?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "2",
+        category: "Pratos Principais (Exemplo)",
+        name: "Prato Executivo Ilustrativo",
+        description: "Exemplo de descrição curta e direta para facilitar a escolha pelo celular.",
+        price: 39.90,
+        image: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "3",
+        category: "Pratos Principais (Exemplo)",
+        name: "Massa Artesanal (Exemplo)",
+        description: "Substitua este texto, foto e preço pelos dados reais do restaurante quando fechar o plano.",
+        price: 44.50,
+        image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "4",
+        category: "Bebidas (Exemplo)",
+        name: "Suco Natural (Exemplo)",
+        description: "Copo 300ml — sabor e preço apenas ilustrativos.",
+        price: 10.00,
+        image: "https://images.unsplash.com/photo-1613478223719-2ab802602423?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: "5",
+        category: "Sobremesas (Exemplo)",
+        name: "Sobremesa da Casa (Exemplo)",
+        description: "Foto e valor de exemplo para validar o visual da categoria de sobremesas.",
+        price: 18.00,
+        image: "https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    let editMode = false;
+    let items = loadItems();
+
+    function loadItems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [...DEFAULT_ITEMS];
+      } catch {
+        return [...DEFAULT_ITEMS];
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function formatBRL(value) {
+      return Number(value || 0).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+      });
+    }
+
+    function render() {
+      document.getElementById("restName").textContent = RESTAURANT.name;
+      document.getElementById("restAddress").textContent = RESTAURANT.address;
+
+      const categories = [...new Set(items.map(i => i.category))];
+      const nav = document.getElementById("categoryNav");
+      nav.innerHTML = categories.map(cat => `
+        <a href="#cat-${encodeURIComponent(cat)}"
+           class="shrink-0 text-xs font-semibold px-3.5 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">
+          ${cat}
+        </a>
+      `).join("");
+
+      const list = document.getElementById("menuList");
+      if (items.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-10">Nenhum item cadastrado ainda.</p>`;
+        return;
+      }
+
+      list.innerHTML = categories.map(cat => {
+        const catItems = items.filter(i => i.category === cat);
+        return `
+          <section id="cat-${encodeURIComponent(cat)}" class="scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-900 mb-3">${cat}</h2>
+            <div class="space-y-3">
+              ${catItems.map(item => `
+                <article class="bg-white border border-slate-200 rounded-2xl p-3 flex gap-3 shadow-sm">
+                  <img
+                    src="${item.image || 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80'}"
+                    alt="${item.name}"
+                    class="w-24 h-24 rounded-xl object-cover shrink-0 bg-slate-100"
+                    loading="lazy"
+                  />
+                  <div class="flex-1 min-w-0 flex flex-col justify-between">
+                    <div>
+                      <h3 class="font-bold text-slate-900 text-sm leading-snug">${item.name}</h3>
+                      <p class="text-xs text-slate-500 mt-1 line-clamp-2">${item.description || ''}</p>
+                    </div>
+                    <div class="flex items-center justify-between mt-2">
+                      <span class="font-extrabold text-emerald-700 text-sm">${formatBRL(item.price)}</span>
+                      ${editMode ? `
+                        <div class="flex gap-1.5">
+                          <button onclick="openItemModal('${item.id}')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-slate-100 text-slate-700">Editar</button>
+                          <button onclick="deleteItem('${item.id}')" class="text-[11px] font-semibold px-2 py-1 rounded-lg bg-red-50 text-red-600">Excluir</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("");
+    }
+
+    function toggleEditMode() {
+      editMode = !editMode;
+      const btn = document.getElementById("editToggleBtn");
+      const bar = document.getElementById("adminBar");
+      btn.textContent = editMode ? "Sair da Edição" : "Modo Edição";
+      btn.className = editMode
+        ? "text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 text-white"
+        : "text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800";
+      bar.classList.toggle("hidden", !editMode);
+      render();
+    }
+
+    function openItemModal(id = null) {
+      const modal = document.getElementById("itemModal");
+      const title = document.getElementById("modalTitle");
+      if (id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+        title.textContent = "Editar Prato";
+        document.getElementById("itemId").value = item.id;
+        document.getElementById("itemName").value = item.name;
+        document.getElementById("itemCategory").value = item.category;
+        document.getElementById("itemPrice").value = item.price;
+        document.getElementById("itemDesc").value = item.description || "";
+        document.getElementById("itemImg").value = item.image || "";
+      } else {
+        title.textContent = "Novo Prato";
+        document.getElementById("itemForm").reset();
+        document.getElementById("itemId").value = "";
+      }
+      modal.classList.remove("hidden");
+    }
+
+    function closeItemModal() {
+      document.getElementById("itemModal").classList.add("hidden");
+    }
+
+    document.getElementById("itemForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("itemId").value;
+      const payload = {
+        id: id || String(Date.now()),
+        name: document.getElementById("itemName").value.trim(),
+        category: document.getElementById("itemCategory").value.trim(),
+        price: parseFloat(document.getElementById("itemPrice").value),
+        description: document.getElementById("itemDesc").value.trim(),
+        image: document.getElementById("itemImg").value.trim()
+      };
+
+      if (id) {
+        items = items.map(i => i.id === id ? payload : i);
+      } else {
+        items.push(payload);
+      }
+      saveItems();
+      closeItemModal();
+      render();
+    });
+
+    function deleteItem(id) {
+      if (!confirm("Remover este item do cardápio de demonstração?")) return;
+      items = items.filter(i => i.id !== id);
+      saveItems();
+      render();
+    }
+
+    function resetDemo() {
+      if (!confirm("Voltar para os itens de exemplo originais?")) return;
+      items = [...DEFAULT_ITEMS];
+      saveItems();
+      render();
+    }
+
+    function openQR() {
+      const url = window.location.href;
+      document.getElementById("qrUrlText").textContent = url;
+      QRCode.toCanvas(document.getElementById("qrCanvas"), url, { width: 200, margin: 1 });
+      document.getElementById("qrModal").classList.remove("hidden");
+    }
+
+    function closeQR() {
+      document.getElementById("qrModal").classList.add("hidden");
+    }
+
+    render();
+  </script>
+</body>
+</html>
