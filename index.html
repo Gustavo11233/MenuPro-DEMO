@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MenuPro | Restaurante Maria do Bimbo (Demo)</title>
-  <meta name="description" content="Cardápio digital demonstrativo MenuPro para Restaurante Maria do Bimbo em Barra Bonita - SP." />
+  <title>MenuPro | Cardápio Digital (Demo)</title>
+  <meta name="description" content="Demonstração genérica de cardápio digital MenuPro com QR Code e edição rápida." />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
   <style>
@@ -17,10 +17,10 @@
 
   <!-- Aviso de Demonstração -->
   <div class="bg-amber-500 text-amber-950 text-xs font-semibold text-center px-3 py-2">
-    ⚠️ Demonstração MenuPro — Pratos, preços e imagens são apenas ilustrativos (não é o cardápio oficial).
+    ⚠️ Demonstração MenuPro — Pratos, preços e imagens são apenas ilustrativos (sem caráter oficial).
   </div>
 
-  <!-- Cabeçalho do Restaurante -->
+  <!-- Cabeçalho -->
   <header class="bg-white border-b border-slate-200">
     <div class="max-w-2xl mx-auto px-4 pt-5 pb-4">
       <div class="flex items-center justify-between gap-2 mb-3">
@@ -39,10 +39,10 @@
       </div>
 
       <h1 id="restName" class="text-2xl font-extrabold text-slate-900 leading-tight">
-        Restaurante Maria do Bimbo
+        Casa Modelo • Demo
       </h1>
       <p id="restAddress" class="text-sm text-slate-500 mt-1">
-        Rua Rio Branco, 28, Centro — Barra Bonita - SP
+        Prévia ilustrativa para celular • Sem comissão por pedido
       </p>
     </div>
 
@@ -74,7 +74,7 @@
   <!-- Rodapé -->
   <footer class="max-w-2xl mx-auto px-4 mt-10 pt-6 border-t border-slate-200 text-center text-xs text-slate-400">
     <p>Feito com <strong class="text-slate-600">MenuPro</strong> • Cardápio Digital</p>
-    <p class="mt-1">Estrutura pronta para múltiplos restaurantes</p>
+    <p class="mt-1">Modelo ilustrativo adaptável para qualquer estabelecimento</p>
   </footer>
 
   <!-- Modal QR Code -->
@@ -133,12 +133,12 @@
   </div>
 
   <script>
-    const RESTAURANT_SLUG = "maria-do-bimbo";
+    const RESTAURANT_SLUG = "menupro-demo";
     const STORAGE_KEY = `menupro_items_${RESTAURANT_SLUG}`;
 
     const RESTAURANT = {
-      name: "Restaurante Maria do Bimbo",
-      address: "Rua Rio Branco, 28, Centro — Barra Bonita - SP",
+      name: "Casa Modelo • Demo",
+      address: "Prévia ilustrativa para celular • Sem comissão por pedido",
     };
 
     const DEFAULT_ITEMS = [
@@ -162,7 +162,7 @@
         id: "3",
         category: "Pratos Principais (Exemplo)",
         name: "Massa Artesanal (Exemplo)",
-        description: "Substitua este texto, foto e preço pelos dados reais do restaurante quando fechar o plano.",
+        description: "Substitua este texto, foto e preço pelos dados reais do estabelecimento ao fechar o plano.",
         price: 44.50,
         image: "https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?auto=format&fit=crop&w=600&q=80"
       },
